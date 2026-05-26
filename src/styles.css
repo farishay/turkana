@@ -1,0 +1,203 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@layer base {
+  :root {
+    /* Turkish dark palette */
+    --background: oklch(0.08 0.005 40);
+    --foreground: oklch(0.96 0.01 80);
+    --card: oklch(0.11 0.008 40);
+    --card-foreground: oklch(0.96 0.01 80);
+    --popover: oklch(0.11 0.008 40);
+    --popover-foreground: oklch(0.96 0.01 80);
+    --primary: oklch(0.62 0.22 25);            /* Turkish red */
+    --primary-foreground: oklch(0.98 0.01 80);
+    --secondary: oklch(0.18 0.01 40);
+    --secondary-foreground: oklch(0.96 0.01 80);
+    --muted: oklch(0.16 0.01 40);
+    --muted-foreground: oklch(0.68 0.02 70);
+    --accent: oklch(0.78 0.14 75);             /* warm gold */
+    --accent-foreground: oklch(0.1 0.01 40);
+    --destructive: oklch(0.6 0.22 25);
+    --destructive-foreground: oklch(0.98 0.01 80);
+    --border: oklch(0.22 0.01 40);
+    --input: oklch(0.18 0.01 40);
+    --ring: oklch(0.62 0.22 25);
+    --radius: 0.125rem;
+
+    /* Custom tokens */
+    --ink: oklch(0.06 0.005 40);
+    --crimson: oklch(0.52 0.24 25);
+    --gold: oklch(0.78 0.14 75);
+    --bone: oklch(0.96 0.015 80);
+    --grit: oklch(0.55 0.02 60);
+    --line: oklch(0.22 0.01 40);
+
+    --gradient-vignette: radial-gradient(circle at center, transparent 30%, oklch(0.06 0.005 40 / 0.9) 100%);
+    --gradient-overlay: linear-gradient(to top, oklch(0.06 0.005 40 / 0.95) 0%, oklch(0.06 0.005 40 / 0.3) 60%, transparent 100%);
+    --shadow-glow: 0 0 80px oklch(0.62 0.22 25 / 0.3);
+  }
+
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--crimson); color: var(--bone); }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--ink); }
+  ::-webkit-scrollbar-thumb { background: var(--line); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--crimson); }
+
+  .font-serif { font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif; }
+  .font-display { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 500; letter-spacing: -0.02em; }
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius));
+  --radius-md: calc(var(--radius) + 2px);
+  --radius-lg: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-crimson: var(--crimson);
+  --color-gold: var(--gold);
+  --color-bone: var(--bone);
+  --color-grit: var(--grit);
+  --color-line: var(--line);
+}
+
+/* ====== Scroll reveal ====== */
+.reveal {
+  opacity: 0;
+  transform: translateY(48px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+.reveal-x {
+  opacity: 0;
+  transform: translateX(-60px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-x.in-view { opacity: 1; transform: translateX(0); }
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-scale.in-view { opacity: 1; transform: scale(1); }
+
+/* Stagger children — auto-reveal when parent enters view */
+.stagger > * {
+  opacity: 0;
+  transform: translateY(48px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 0ms;
+}
+.stagger.in-view > * { opacity: 1; transform: translateY(0); }
+.stagger.in-view > *:nth-child(1) { transition-delay: 60ms; }
+.stagger.in-view > *:nth-child(2) { transition-delay: 180ms; }
+.stagger.in-view > *:nth-child(3) { transition-delay: 300ms; }
+.stagger.in-view > *:nth-child(4) { transition-delay: 420ms; }
+.stagger.in-view > *:nth-child(5) { transition-delay: 540ms; }
+.stagger.in-view > *:nth-child(6) { transition-delay: 660ms; }
+
+/* Safety net: if reveal element never gets observed (e.g. above-the-fold on mobile), show after a delay */
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-x, .reveal-scale, .stagger > * { opacity: 1 !important; transform: none !important; }
+}
+
+/* Marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 28s linear infinite; }
+.marquee-track:hover { animation-play-state: paused; }
+
+/* Char reveal */
+.char {
+  display: inline-block;
+  transform: translateY(110%);
+  opacity: 0;
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease;
+}
+.char-wrap.in-view .char { transform: translateY(0); opacity: 1; }
+
+/* Image kenburns */
+@keyframes kenburns {
+  0% { transform: scale(1.05) translate(0, 0); }
+  100% { transform: scale(1.18) translate(-1.5%, -1.5%); }
+}
+.kenburns { animation: kenburns 20s ease-out infinite alternate; }
+
+/* Pulse dot */
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 var(--crimson); }
+  50% { box-shadow: 0 0 0 12px transparent; }
+}
+.pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+
+/* Scroll progress line */
+@keyframes scrollhint {
+  0% { transform: scaleY(0); transform-origin: top; }
+  40% { transform: scaleY(1); transform-origin: top; }
+  60% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+.scrollhint { animation: scrollhint 2.4s ease-in-out infinite; }
+
+/* Parallax helper applied via JS */
+.parallax-target { will-change: transform; }
+
+/* Link underline */
+.link-underline { position: relative; }
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 100%; height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-underline:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* Noise texture overlay */
+.noise {
+  position: relative;
+}
+.noise::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.5'/></svg>");
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
