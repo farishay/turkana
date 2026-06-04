@@ -7,7 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 const links = [
   { to: "/", label: "Home" },
   { to: "/destinations", label: "Destinations" },
-  { to: "/feed", label: "Stories" },
+ { to: "/feed", label: "Feed" },
+  { to: "/messages", label: "Messages" },
   { to: "/about", label: "About" },
 ] as const;
 
@@ -24,8 +25,10 @@ export function SiteNav() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) =>
+    supabase.auth.getSession().then(({ data }: { data: { session: { user: unknown } | null } }) =>
+      setSignedIn(!!data.session)
+    );
+    const { data: sub } = supabase.auth.onAuthStateChange((_e: unknown, session: unknown) =>
       setSignedIn(!!session)
     );
     return () => sub.subscription.unsubscribe();
@@ -39,7 +42,7 @@ export function SiteNav() {
           : "bg-transparent py-6"
       }`}
     >
-      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 flex items-center justify-between">
+      <div className="max-w-350 mx-auto px-6 lg:px-12 flex items-center justify-between">
         <Link to="/" aria-label="Türkana home">
           <Logo />
         </Link>

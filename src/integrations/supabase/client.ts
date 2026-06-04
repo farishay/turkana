@@ -8,14 +8,41 @@ function createSupabaseClient() {
   const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
   const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
+  const missing = [
+    ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
+    ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
+  ];
+  const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
+
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_PUBLISHABLE_KEY ? ['SUPABASE_PUBLISHABLE_KEY'] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
     console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+
+    const stubQuery = new Proxy(
+      (() => Promise.resolve({ data: null, error: new Error(message) })) as any,
+      {
+        get: () => stubQuery,
+        apply: () => Promise.resolve({ data: null, error: new Error(message) }),
+      },
+    );
+
+    const stubAuth = {
+      getSession: async () => ({ data: { session: null }, error: new Error(message) }),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      signOut: async () => ({ data: null, error: new Error(message) }),
+    };
+
+    const stubChannel = {
+      on: () => ({ subscribe: () => stubChannel }),
+      subscribe: () => stubChannel,
+    };
+
+    const stubClient = (() => Promise.resolve({ data: null, error: new Error(message) })) as any;
+    stubClient.auth = stubAuth;
+    stubClient.from = () => stubQuery;
+    stubClient.channel = () => stubChannel;
+    stubClient.removeChannel = () => {};
+
+    return stubClient;
   }
 
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -23,7 +50,7 @@ function createSupabaseClient() {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
       autoRefreshToken: true,
-    }
+    },
   });
 }
 

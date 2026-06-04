@@ -33,7 +33,7 @@ function AuthPage() {
   useEffect(() => setIsSignup(mode === "signup"), [mode]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data }: { data: { session: { user: unknown } | null } }) => {
       if (data.session) navigate({ to: "/feed" });
     });
   }, [navigate]);

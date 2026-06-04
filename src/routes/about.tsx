@@ -17,8 +17,8 @@ function AboutPage() {
     <PageShell>
       <section className="relative h-[70vh] overflow-hidden">
         <img src={hero} alt="Bosphorus skyline" className="kenburns absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/40 to-ink" />
-        <div className="relative h-full max-w-[1400px] mx-auto px-6 lg:px-12 flex items-end pb-20">
+        <div className="absolute inset-0 bg-linear-to-b from-ink/40 to-ink" />
+        <div className="relative h-full max-w-350 mx-auto px-6 lg:px-12 flex items-end pb-20">
           <div>
             <span className="text-[10px] tracking-[0.4em] uppercase text-gold" data-reveal>
               ◆ About the Journal
