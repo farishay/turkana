@@ -1,2 +1,9 @@
 node_modules
+/dist.workspace
 /dist
+/dist.*
+/.vscode
+/.idea
+/.DS_Store
+*.log
+*.env
