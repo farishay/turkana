@@ -12,4 +12,11 @@ export default defineConfig({
   tanstackStart: {
     server: { entry: "server" },
   },
+  // NOTE: do not set Vite `build` here.
+  // This project uses @lovable.dev/vite-tanstack-config which wraps Vite,
+  // and its config typing/build pipeline can be sensitive when passing
+  // through extra CLI args like `--mode production`.
+  //
+  // The real fix is in package scripts (see below) to avoid breaking
+  // mode parsing by passing `--mode` as an extra argument to the build script.
 });
