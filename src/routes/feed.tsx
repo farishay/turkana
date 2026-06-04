@@ -61,12 +61,25 @@ function FeedPage() {
   const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: { user: { id: string; email?: string } } | null } }) => {
-      setUser(data.session?.user ?? null);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e: unknown, session: { user: { id: string; email?: string } } | null) => {
-      setUser(session?.user ?? null);
-    });
+    supabase.auth
+      .getSession()
+      .then(
+        ({
+          data,
+        }: {
+          data: { session: { user: { id: string; email?: string } } | null };
+        }) => {
+          setUser(data.session?.user ?? null);
+        },
+      );
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (
+        _e: unknown,
+        session: { user: { id: string; email?: string } } | null,
+      ) => {
+        setUser(session?.user ?? null);
+      },
+    );
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -92,7 +105,9 @@ function FeedPage() {
       .from("likes")
       .select("post_id")
       .eq("user_id", uid);
-    setLikedIds(new Set((data ?? []).map((l: { post_id: string }) => l.post_id)));
+    setLikedIds(
+      new Set((data ?? []).map((l: { post_id: string }) => l.post_id)),
+    );
   };
 
   useEffect(() => {
@@ -216,12 +231,10 @@ function FeedPage() {
                 Sign in
               </Link>
             )}
-           </div>
-           </div>
-        
+          </div>
+        </div>
+
         <StoriesBar currentUserId={user?.id} />
-       
-          
       </section>
 
       {showCompose && user && (
@@ -241,7 +254,7 @@ function FeedPage() {
         ) : posts.length === 0 ? (
           <EmptyState />
         ) : (
-           <div className="space-y-6">
+          <div className="space-y-6">
             {posts.map((p) => (
               <PostCard
                 key={p.id}
@@ -294,7 +307,8 @@ function PostCard({
   const isOwner = !!currentUserId && currentUserId === post.author_id;
   const fullBody = (post.excerpt ? post.excerpt + "\n\n" : "") + post.content;
   const isLong = fullBody.length > 180;
-  const visibleBody = expanded || !isLong ? fullBody : fullBody.slice(0, 180).trimEnd() + "…";
+  const visibleBody =
+    expanded || !isLong ? fullBody : fullBody.slice(0, 180).trimEnd() + "…";
 
   const bumpView = async () => {
     if (viewed) return;
@@ -311,7 +325,10 @@ function PostCard({
   };
 
   return (
-    <article className="border border-line bg-card overflow-hidden reveal animate-fade-in" data-reveal>
+    <article
+      className="border border-line bg-card overflow-hidden reveal animate-fade-in"
+      data-reveal
+    >
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3">
         <Link
@@ -321,20 +338,33 @@ function PostCard({
         >
           <div className="p-0.5 rounded-full bg-linear-to-tr from-crimson to-gold">
             {avatar ? (
-              <img src={avatar} alt={author} className="h-9 w-9 rounded-full object-cover border border-ink" />
+              <img
+                src={avatar}
+                alt={author}
+                className="h-9 w-9 rounded-full object-cover border border-ink"
+              />
             ) : (
               <div className="h-9 w-9 rounded-full bg-ink" />
             )}
           </div>
           <div className="min-w-0">
-            <p className="text-sm text-bone truncate group-hover:text-crimson transition-colors">{author}</p>
+            <p className="text-sm text-bone truncate group-hover:text-crimson transition-colors">
+              {author}
+            </p>
             <p className="text-[10px] text-grit uppercase tracking-[0.2em] truncate">
-              {post.category} · {new Date(post.created_at).toLocaleDateString("en", { month: "short", day: "numeric" })}
+              {post.category} ·{" "}
+              {new Date(post.created_at).toLocaleDateString("en", {
+                month: "short",
+                day: "numeric",
+              })}
             </p>
           </div>
         </Link>
         <div className="flex items-center gap-2">
-          <FollowButton targetUserId={post.author_id} currentUserId={currentUserId} />
+          <FollowButton
+            targetUserId={post.author_id}
+            currentUserId={currentUserId}
+          />
           {isOwner && (
             <button
               onClick={onDelete}
@@ -347,7 +377,7 @@ function PostCard({
         </div>
       </header>
       {/* Cover */}
-    
+
       {post.cover_image && (
         <div className="relative aspect-square bg-ink overflow-hidden">
           <img
@@ -357,18 +387,18 @@ function PostCard({
             onDoubleClick={onLike}
             className="h-full w-full object-cover transition-transform duration-700 hover:scale-105 cursor-pointer"
           />
-          
-          
         </div>
       )}
-       {/* Actions */}
+      {/* Actions */}
       <div className="px-4 pt-3 flex items-center gap-4">
         <button
           onClick={onLike}
           className={`hover:text-crimson transition-all duration-300 hover:scale-125 active:scale-90 ${liked ? "text-crimson" : "text-bone"}`}
           aria-label="Like"
         >
-          <Heart className={`h-6 w-6 transition-all ${liked ? "fill-current" : ""}`} />
+          <Heart
+            className={`h-6 w-6 transition-all ${liked ? "fill-current" : ""}`}
+          />
         </button>
         <button
           onClick={() => setCommentsOpen(true)}
@@ -377,7 +407,7 @@ function PostCard({
         >
           <MessageCircle className="h-6 w-6" />
         </button>
-         <SharePost
+        <SharePost
           postId={post.id}
           title={post.title}
           slug={post.slug}
@@ -394,17 +424,19 @@ function PostCard({
       </div>
       {/* Counts + content */}
       <div className="px-4 pt-2 pb-4 space-y-2">
-        <p className="text-xs text-bone font-medium">{likeCount} {likeCount === 1 ? "like" : "likes"}</p>
-        <h3 className="font-display text-xl text-bone leading-tight">{post.title}</h3>
+        <p className="text-xs text-bone font-medium">
+          {likeCount} {likeCount === 1 ? "like" : "likes"}
+        </p>
+        <h3 className="font-display text-xl text-bone leading-tight">
+          {post.title}
+        </h3>
         <p className="text-sm text-bone/80 leading-relaxed whitespace-pre-wrap">
           <Link
             to={username ? "/u/$username" : "/feed"}
             params={username ? { username } : undefined}
             className="font-semibold text-bone hover:text-crimson transition-colors mr-2"
           >
-
-          {author}
-
+            {author}
           </Link>
           {visibleBody}
         </p>
@@ -488,7 +520,10 @@ function ComposePost({
 
   return (
     <section className="max-w-117.5 mx-auto px-4 pb-8">
-      <form onSubmit={submit} className="border border-line bg-card p-5 space-y-3 animate-scale-in">
+      <form
+        onSubmit={submit}
+        className="border border-line bg-card p-5 space-y-3 animate-scale-in"
+      >
         <h2 className="font-display text-2xl text-bone">New post</h2>
         <input
           value={title}
@@ -507,7 +542,7 @@ function ComposePost({
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           placeholder="Category"
-           className="w-full bg-ink border border-line px-3 py-2.5 text-sm text-bone placeholder:text-grit/60 focus:outline-none focus:border-crimson"
+          className="w-full bg-ink border border-line px-3 py-2.5 text-sm text-bone placeholder:text-grit/60 focus:outline-none focus:border-crimson"
         />
         <textarea
           value={excerpt}
@@ -519,21 +554,23 @@ function ComposePost({
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
-            placeholder="Write your dispatch…" rows={6} required
+          placeholder="Write your dispatch…"
+          rows={6}
+          required
           className="w-full bg-ink border border-line px-3 py-2.5 text-sm text-bone placeholder:text-grit/60 focus:outline-none focus:border-crimson resize-none"
         />
         <div className="flex gap-2">
           <button
             type="submit"
             disabled={saving}
-             className="flex-1 bg-crimson text-bone px-4 py-2.5 text-xs uppercase tracking-[0.3em] hover:bg-bone hover:text-ink transition-all duration-300 hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+            className="flex-1 bg-crimson text-bone px-4 py-2.5 text-xs uppercase tracking-[0.3em] hover:bg-bone hover:text-ink transition-all duration-300 hover:scale-[1.02] active:scale-95 disabled:opacity-50"
           >
             {saving ? "Publishing…" : "Publish"}
           </button>
           <button
             type="button"
             onClick={onClose}
-              className="border border-line text-bone px-4 py-2.5 text-xs uppercase tracking-[0.3em] hover:border-crimson hover:text-crimson transition-all"
+            className="border border-line text-bone px-4 py-2.5 text-xs uppercase tracking-[0.3em] hover:border-crimson hover:text-crimson transition-all"
           >
             Cancel
           </button>
@@ -542,5 +579,3 @@ function ComposePost({
     </section>
   );
 }
-
-

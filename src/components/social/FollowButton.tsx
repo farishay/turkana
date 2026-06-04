@@ -23,7 +23,9 @@ export function FollowButton({
       .eq("follower_id", currentUserId)
       .eq("following_id", targetUserId)
       .maybeSingle()
-      .then(({ data }: { data: { id: string } | null }) => setFollowing(!!data));
+      .then(({ data }: { data: { id: string } | null }) =>
+        setFollowing(!!data),
+      );
   }, [currentUserId, targetUserId]);
   if (!currentUserId || currentUserId === targetUserId) return null;
   const toggle = async () => {
@@ -46,7 +48,8 @@ export function FollowButton({
     setBusy(false);
     onChange?.();
   };
-  const padding = size === "md" ? "px-5 py-2.5 text-xs" : "px-3 py-1.5 text-[10px]";
+  const padding =
+    size === "md" ? "px-5 py-2.5 text-xs" : "px-3 py-1.5 text-[10px]";
   return (
     <button
       onClick={toggle}
@@ -57,8 +60,12 @@ export function FollowButton({
           : "bg-crimson text-bone hover:bg-bone hover:text-ink"
       }`}
     >
-      {following ? <UserCheck className="h-3 w-3" /> : <UserPlus className="h-3 w-3" />}
+      {following ? (
+        <UserCheck className="h-3 w-3" />
+      ) : (
+        <UserPlus className="h-3 w-3" />
+      )}
       {following ? "Following" : "Follow"}
     </button>
   );
-  }
+}

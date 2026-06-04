@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 export function StoryComposer({
@@ -22,7 +28,11 @@ export function StoryComposer({
     setSaving(true);
     const { error } = await supabase
       .from("stories")
-      .insert({ user_id: userId, image_url: imageUrl.trim(), caption: caption.trim() || null });
+      .insert({
+        user_id: userId,
+        image_url: imageUrl.trim(),
+        caption: caption.trim() || null,
+      });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Story posted — lives 24 hours");
@@ -35,8 +45,12 @@ export function StoryComposer({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-card border-line text-bone max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-2xl">Post a story</DialogTitle>
-          <DialogDescription className="text-grit">Auto-expires in 24 hours.</DialogDescription>
+          <DialogTitle className="font-display text-2xl">
+            Post a story
+          </DialogTitle>
+          <DialogDescription className="text-grit">
+            Auto-expires in 24 hours.
+          </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <input
@@ -48,7 +62,11 @@ export function StoryComposer({
           />
           {imageUrl && (
             <div className="relative aspect-9/16 max-h-72 mx-auto bg-ink border border-line overflow-hidden">
-              <img src={imageUrl} alt="preview" className="h-full w-full object-cover" />
+              <img
+                src={imageUrl}
+                alt="preview"
+                className="h-full w-full object-cover"
+              />
               {caption && (
                 <div className="absolute inset-x-0 bottom-0 p-3 bg-linear-to-t from-black/80 to-transparent">
                   <p className="text-bone text-sm">{caption}</p>

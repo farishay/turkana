@@ -45,11 +45,15 @@ function MessagesPage() {
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: { user: { id: string } } | null } }) =>
-      setUser(data.session?.user ?? null)
-    );
-    const { data: sub } = supabase.auth.onAuthStateChange((_e: unknown, s: { user: { id: string } } | null) =>
-      setUser(s?.user ?? null)
+    supabase.auth
+      .getSession()
+      .then(
+        ({ data }: { data: { session: { user: { id: string } } | null } }) =>
+          setUser(data.session?.user ?? null),
+      );
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (_e: unknown, s: { user: { id: string } } | null) =>
+        setUser(s?.user ?? null),
     );
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -59,7 +63,9 @@ function MessagesPage() {
       .from("messages")
       .select("*")
       .or(`sender_id.eq.${user.id},recipient_id.eq.${user.id}`)
-      .order("created_at", { ascending: false })) as { data: DMessage[] | null };
+      .order("created_at", { ascending: false })) as {
+      data: DMessage[] | null;
+    };
     if (!msgs) return;
     const map = new Map<string, { lastMessage: string; lastAt: string }>();
     for (const m of msgs) {
@@ -94,11 +100,15 @@ function MessagesPage() {
           const m = payload.new;
           if (m.sender_id === user.id || m.recipient_id === user.id) {
             loadConvos();
-            if (activePartner && (m.sender_id === activePartner.id || m.recipient_id === activePartner.id)) {
+            if (
+              activePartner &&
+              (m.sender_id === activePartner.id ||
+                m.recipient_id === activePartner.id)
+            ) {
               setMessages((prev) => [...prev, m]);
             }
           }
-        }
+        },
       )
       .subscribe();
     return () => {
@@ -114,7 +124,9 @@ function MessagesPage() {
       .select("id, username, full_name, avatar_url")
       .eq("id", to)
       .maybeSingle()
-      .then(({ data }: { data: Profile | null }) => data && setActivePartner(data));
+      .then(
+        ({ data }: { data: Profile | null }) => data && setActivePartner(data),
+      );
   }, [to, user]);
   useEffect(() => {
     if (!user || !activePartner) return;
@@ -122,7 +134,7 @@ function MessagesPage() {
       .from("messages")
       .select("*")
       .or(
-        `and(sender_id.eq.${user.id},recipient_id.eq.${activePartner.id}),and(sender_id.eq.${activePartner.id},recipient_id.eq.${user.id})`
+        `and(sender_id.eq.${user.id},recipient_id.eq.${activePartner.id}),and(sender_id.eq.${activePartner.id},recipient_id.eq.${user.id})`,
       )
       .order("created_at", { ascending: true })
       .then(({ data }: { data: DMessage[] | null }) => setMessages(data ?? []));
@@ -149,7 +161,10 @@ function MessagesPage() {
         <div className="pt-44 text-center px-6">
           <h1 className="font-display text-4xl text-bone">Messages</h1>
           <p className="text-grit mt-4">Sign in to view your DMs.</p>
-          <Link to="/auth" className="inline-block mt-8 bg-crimson text-bone px-6 py-3 text-xs uppercase tracking-[0.3em] hover:bg-bone hover:text-ink transition-all">
+          <Link
+            to="/auth"
+            className="inline-block mt-8 bg-crimson text-bone px-6 py-3 text-xs uppercase tracking-[0.3em] hover:bg-bone hover:text-ink transition-all"
+          >
             Sign in
           </Link>
         </div>
@@ -161,12 +176,16 @@ function MessagesPage() {
       <section className="pt-32 pb-0 max-w-5xl mx-auto px-0 sm:px-6">
         <div className="border border-line bg-card grid sm:grid-cols-[280px_1fr] h-[calc(100vh-180px)] min-h-125">
           {/* Sidebar */}
-          <aside className={`border-r border-line overflow-y-auto ${activePartner ? "hidden sm:block" : ""}`}>
+          <aside
+            className={`border-r border-line overflow-y-auto ${activePartner ? "hidden sm:block" : ""}`}
+          >
             <div className="p-4 border-b border-line">
               <h2 className="font-display text-xl text-bone">Inbox</h2>
             </div>
             {convos.length === 0 ? (
-              <p className="text-grit text-xs uppercase tracking-[0.3em] p-6 text-center">No conversations</p>
+              <p className="text-grit text-xs uppercase tracking-[0.3em] p-6 text-center">
+                No conversations
+              </p>
             ) : (
               <ul>
                 {convos.map((c) => (
@@ -178,13 +197,21 @@ function MessagesPage() {
                       }`}
                     >
                       {c.partner.avatar_url ? (
-                        <img src={c.partner.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                        <img
+                          src={c.partner.avatar_url}
+                          alt=""
+                          className="h-10 w-10 rounded-full object-cover"
+                        />
                       ) : (
                         <div className="h-10 w-10 rounded-full bg-crimson/30" />
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-bone truncate">{c.partner.full_name || c.partner.username}</p>
-                        <p className="text-xs text-grit truncate">{c.lastMessage}</p>
+                        <p className="text-sm text-bone truncate">
+                          {c.partner.full_name || c.partner.username}
+                        </p>
+                        <p className="text-xs text-grit truncate">
+                          {c.lastMessage}
+                        </p>
                       </div>
                     </button>
                   </li>
@@ -193,7 +220,9 @@ function MessagesPage() {
             )}
           </aside>
           {/* Thread */}
-          <main className={`flex flex-col ${activePartner ? "" : "hidden sm:flex"}`}>
+          <main
+            className={`flex flex-col ${activePartner ? "" : "hidden sm:flex"}`}
+          >
             {!activePartner ? (
               <div className="flex-1 flex items-center justify-center text-grit text-sm uppercase tracking-[0.3em]">
                 Pick a conversation
@@ -211,7 +240,11 @@ function MessagesPage() {
                     <ArrowLeft className="h-5 w-5" />
                   </button>
                   {activePartner.avatar_url ? (
-                    <img src={activePartner.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
+                    <img
+                      src={activePartner.avatar_url}
+                      alt=""
+                      className="h-9 w-9 rounded-full object-cover"
+                    />
                   ) : (
                     <div className="h-9 w-9 rounded-full bg-crimson/30" />
                   )}
@@ -220,18 +253,27 @@ function MessagesPage() {
                     params={{ username: activePartner.username ?? "" }}
                     className="text-bone hover:text-crimson transition-colors"
                   >
-                    <p className="text-sm">{activePartner.full_name || activePartner.username}</p>
-                    <p className="text-[10px] text-grit uppercase tracking-[0.2em]">@{activePartner.username}</p>
+                    <p className="text-sm">
+                      {activePartner.full_name || activePartner.username}
+                    </p>
+                    <p className="text-[10px] text-grit uppercase tracking-[0.2em]">
+                      @{activePartner.username}
+                    </p>
                   </Link>
                 </header>
                 <div className="flex-1 overflow-y-auto p-4 space-y-2">
                   {messages.map((m) => {
                     const mine = m.sender_id === user.id;
                     return (
-                      <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"} animate-fade-in`}>
+                      <div
+                        key={m.id}
+                        className={`flex ${mine ? "justify-end" : "justify-start"} animate-fade-in`}
+                      >
                         <div
                           className={`max-w-[75%] px-4 py-2 rounded-2xl text-sm leading-relaxed ${
-                            mine ? "bg-crimson text-bone rounded-br-sm" : "bg-ink text-bone rounded-bl-sm border border-line"
+                            mine
+                              ? "bg-crimson text-bone rounded-br-sm"
+                              : "bg-ink text-bone rounded-bl-sm border border-line"
                           }`}
                         >
                           {m.content}
@@ -241,7 +283,10 @@ function MessagesPage() {
                   })}
                   <div ref={bottomRef} />
                 </div>
-                <form onSubmit={send} className="flex items-center gap-2 p-3 border-t border-line">
+                <form
+                  onSubmit={send}
+                  className="flex items-center gap-2 p-3 border-t border-line"
+                >
                   <input
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}

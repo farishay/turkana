@@ -70,7 +70,10 @@ export function StoryViewer({
   const deleteStory = async () => {
     if (!story || !currentUserId || story.user_id !== currentUserId) return;
     if (!confirm("Delete this story?")) return;
-    const { error } = await supabase.from("stories").delete().eq("id", story.id);
+    const { error } = await supabase
+      .from("stories")
+      .delete()
+      .eq("id", story.id);
     if (error) return toast.error(error.message);
     toast.success("Story deleted");
     onDeleted();
@@ -101,24 +104,38 @@ export function StoryViewer({
         <div className="absolute top-0 left-0 right-0 z-10 p-3 space-y-3">
           <div className="flex gap-1">
             {group.stories.map((_, i) => (
-              <div key={i} className="flex-1 h-0.5 bg-white/30 overflow-hidden rounded-full">
+              <div
+                key={i}
+                className="flex-1 h-0.5 bg-white/30 overflow-hidden rounded-full"
+              >
                 <div
                   className="h-full bg-bone transition-all"
-                  style={{ width: `${i < storyIdx ? 100 : i === storyIdx ? progress : 0}%` }}
+                  style={{
+                    width: `${i < storyIdx ? 100 : i === storyIdx ? progress : 0}%`,
+                  }}
                 />
               </div>
             ))}
           </div>
           <div className="flex items-center gap-3">
             {group.avatar ? (
-              <img src={group.avatar} alt="" className="h-9 w-9 rounded-full object-cover border border-bone/40" />
+              <img
+                src={group.avatar}
+                alt=""
+                className="h-9 w-9 rounded-full object-cover border border-bone/40"
+              />
             ) : (
               <div className="h-9 w-9 rounded-full bg-crimson/30" />
             )}
             <div className="flex-1">
-              <p className="text-bone text-sm font-medium">{group.fullName || group.username}</p>
+              <p className="text-bone text-sm font-medium">
+                {group.fullName || group.username}
+              </p>
               <p className="text-bone/60 text-[10px] uppercase tracking-[0.2em]">
-                {new Date(story.created_at).toLocaleTimeString("en", { hour: "numeric", minute: "2-digit" })}
+                {new Date(story.created_at).toLocaleTimeString("en", {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
               </p>
             </div>
             {story.user_id === currentUserId && (
@@ -132,10 +149,16 @@ export function StoryViewer({
             )}
           </div>
         </div>
-        <img src={story.image_url} alt="" className="h-full w-full object-cover" />
+        <img
+          src={story.image_url}
+          alt=""
+          className="h-full w-full object-cover"
+        />
         {story.caption && (
           <div className="absolute inset-x-0 bottom-0 p-6 pb-10 bg-linear-to-t from-black/90 via-black/40 to-transparent">
-            <p className="text-bone text-base leading-relaxed">{story.caption}</p>
+            <p className="text-bone text-base leading-relaxed">
+              {story.caption}
+            </p>
           </div>
         )}
         {/* Mobile tap zones */}

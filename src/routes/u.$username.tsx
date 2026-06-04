@@ -22,7 +22,10 @@ export const Route = createFileRoute("/u/$username")({
   head: ({ params }: { params: { username: string } }) => ({
     meta: [
       { title: `@${params.username} — Türkana` },
-      { name: "description", content: `${params.username}'s dispatches on Türkana.` },
+      {
+        name: "description",
+        content: `${params.username}'s dispatches on Türkana.`,
+      },
     ],
   }),
   component: ProfilePage,
@@ -55,8 +58,14 @@ function ProfilePage() {
         .select("id, title, slug, cover_image, created_at")
         .eq("author_id", prof.id)
         .order("created_at", { ascending: false }),
-      supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", prof.id),
-      supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", prof.id),
+      supabase
+        .from("follows")
+        .select("*", { count: "exact", head: true })
+        .eq("following_id", prof.id),
+      supabase
+        .from("follows")
+        .select("*", { count: "exact", head: true })
+        .eq("follower_id", prof.id),
     ]);
     setPosts(ps ?? []);
     setFollowers(fc ?? 0);
@@ -64,9 +73,12 @@ function ProfilePage() {
     setLoading(false);
   };
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: { user: { id: string } } | null } }) =>
-      setCurrentUserId(data.session?.user?.id ?? undefined)
-    );
+    supabase.auth
+      .getSession()
+      .then(
+        ({ data }: { data: { session: { user: { id: string } } | null } }) =>
+          setCurrentUserId(data.session?.user?.id ?? undefined),
+      );
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [username]);
@@ -83,7 +95,10 @@ function ProfilePage() {
         <div className="pt-44 max-w-md mx-auto text-center px-6">
           <h1 className="font-display text-5xl text-bone">@{username}</h1>
           <p className="text-grit mt-4">No profile found with that handle.</p>
-          <Link to="/feed" className="inline-block mt-8 text-xs uppercase tracking-[0.3em] text-crimson hover:text-gold">
+          <Link
+            to="/feed"
+            className="inline-block mt-8 text-xs uppercase tracking-[0.3em] text-crimson hover:text-gold"
+          >
             ← Back to feed
           </Link>
         </div>
@@ -93,7 +108,10 @@ function ProfilePage() {
   return (
     <PageShell>
       <section className="pt-40 pb-12 max-w-4xl mx-auto px-6">
-        <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8" data-reveal>
+        <div
+          className="flex flex-col sm:flex-row items-center sm:items-start gap-8"
+          data-reveal
+        >
           <div className="p-0.75 rounded-full bg-linear-to-tr from-crimson via-gold to-crimson">
             {profile.avatar_url ? (
               <img
@@ -107,7 +125,9 @@ function ProfilePage() {
           </div>
           <div className="flex-1 text-center sm:text-left space-y-4">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
-              <h1 className="font-display text-4xl text-bone">{profile.full_name || profile.username}</h1>
+              <h1 className="font-display text-4xl text-bone">
+                {profile.full_name || profile.username}
+              </h1>
               <FollowButton
                 targetUserId={profile.id}
                 currentUserId={currentUserId}
@@ -116,20 +136,43 @@ function ProfilePage() {
               />
               {currentUserId && currentUserId !== profile.id && (
                 <button
-                  onClick={() => navigate({ to: "/messages", search: { to: profile.id } })}
+                  onClick={() =>
+                    navigate({ to: "/messages", search: { to: profile.id } })
+                  }
                   className="inline-flex items-center gap-1.5 border border-line text-bone px-4 py-2 text-[10px] uppercase tracking-[0.25em] hover:border-gold hover:text-gold transition-all duration-300 hover:scale-105 active:scale-95"
                 >
                   <MessageCircle className="h-3 w-3" /> Message
                 </button>
               )}
             </div>
-            <p className="text-sm text-grit uppercase tracking-[0.3em]">@{profile.username}</p>
+            <p className="text-sm text-grit uppercase tracking-[0.3em]">
+              @{profile.username}
+            </p>
             <div className="flex items-center justify-center sm:justify-start gap-8 text-bone">
-              <span><strong className="font-display text-2xl">{posts.length}</strong> <span className="text-grit text-xs uppercase tracking-[0.2em]">posts</span></span>
-              <span><strong className="font-display text-2xl">{followers}</strong> <span className="text-grit text-xs uppercase tracking-[0.2em]">followers</span></span>
-              <span><strong className="font-display text-2xl">{following}</strong> <span className="text-grit text-xs uppercase tracking-[0.2em]">following</span></span>
+              <span>
+                <strong className="font-display text-2xl">
+                  {posts.length}
+                </strong>{" "}
+                <span className="text-grit text-xs uppercase tracking-[0.2em]">
+                  posts
+                </span>
+              </span>
+              <span>
+                <strong className="font-display text-2xl">{followers}</strong>{" "}
+                <span className="text-grit text-xs uppercase tracking-[0.2em]">
+                  followers
+                </span>
+              </span>
+              <span>
+                <strong className="font-display text-2xl">{following}</strong>{" "}
+                <span className="text-grit text-xs uppercase tracking-[0.2em]">
+                  following
+                </span>
+              </span>
             </div>
-            {profile.bio && <p className="text-bone/80 max-w-prose">{profile.bio}</p>}
+            {profile.bio && (
+              <p className="text-bone/80 max-w-prose">{profile.bio}</p>
+            )}
           </div>
         </div>
         <div className="mt-16 border-t border-line pt-8">
@@ -141,7 +184,11 @@ function ProfilePage() {
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 sm:gap-2">
               {posts.map((p) => (
-                <div key={p.id} className="relative aspect-square overflow-hidden bg-card group cursor-pointer" data-reveal>
+                <div
+                  key={p.id}
+                  className="relative aspect-square overflow-hidden bg-card group cursor-pointer"
+                  data-reveal
+                >
                   {p.cover_image ? (
                     <img
                       src={p.cover_image}

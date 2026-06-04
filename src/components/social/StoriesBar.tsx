@@ -59,14 +59,20 @@ export function StoriesBar({ currentUserId }: { currentUserId?: string }) {
     }
     // current user first
     const arr = Array.from(grouped.values());
-    arr.sort((a, b) => (a.userId === currentUserId ? -1 : b.userId === currentUserId ? 1 : 0));
+    arr.sort((a, b) =>
+      a.userId === currentUserId ? -1 : b.userId === currentUserId ? 1 : 0,
+    );
     setGroups(arr);
   };
   useEffect(() => {
     fetchStories();
     const ch = supabase
       .channel("stories-feed")
-      .on("postgres_changes", { event: "*", schema: "public", table: "stories" }, fetchStories)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "stories" },
+        fetchStories,
+      )
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
@@ -85,7 +91,9 @@ export function StoriesBar({ currentUserId }: { currentUserId?: string }) {
               <div className="relative h-16 w-16 rounded-full bg-ink border-2 border-dashed border-line flex items-center justify-center group-hover:border-crimson transition-all duration-300 group-hover:scale-105">
                 <Plus className="h-6 w-6 text-grit group-hover:text-crimson transition-colors" />
               </div>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-grit">Your story</span>
+              <span className="text-[10px] uppercase tracking-[0.2em] text-grit">
+                Your story
+              </span>
             </button>
           )}
           {groups.map((g, i) => (
@@ -97,7 +105,11 @@ export function StoriesBar({ currentUserId }: { currentUserId?: string }) {
               <div className="p-0.5 rounded-full bg-linear-to-tr from-crimson via-gold to-crimson group-hover:scale-110 transition-transform duration-300">
                 <div className="h-16 w-16 rounded-full bg-ink p-0.5">
                   {g.avatar ? (
-                    <img src={g.avatar} alt={g.username} className="h-full w-full rounded-full object-cover" />
+                    <img
+                      src={g.avatar}
+                      alt={g.username}
+                      className="h-full w-full rounded-full object-cover"
+                    />
                   ) : (
                     <div className="h-full w-full rounded-full bg-crimson/20" />
                   )}
@@ -109,7 +121,9 @@ export function StoriesBar({ currentUserId }: { currentUserId?: string }) {
             </button>
           ))}
           {!groups.length && !currentUserId && (
-            <p className="text-xs text-grit uppercase tracking-[0.3em] py-4">No active stories</p>
+            <p className="text-xs text-grit uppercase tracking-[0.3em] py-4">
+              No active stories
+            </p>
           )}
         </div>
       </div>

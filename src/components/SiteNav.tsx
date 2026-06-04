@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 const links = [
   { to: "/", label: "Home" },
   { to: "/destinations", label: "Destinations" },
- { to: "/feed", label: "Feed" },
+  { to: "/feed", label: "Feed" },
   { to: "/messages", label: "Messages" },
   { to: "/about", label: "About" },
 ] as const;
@@ -25,11 +25,13 @@ export function SiteNav() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: { user: unknown } | null } }) =>
-      setSignedIn(!!data.session)
-    );
-    const { data: sub } = supabase.auth.onAuthStateChange((_e: unknown, session: unknown) =>
-      setSignedIn(!!session)
+    supabase.auth
+      .getSession()
+      .then(({ data }: { data: { session: { user: unknown } | null } }) =>
+        setSignedIn(!!data.session),
+      );
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (_e: unknown, session: unknown) => setSignedIn(!!session),
     );
     return () => sub.subscription.unsubscribe();
   }, []);

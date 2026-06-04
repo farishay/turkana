@@ -33,9 +33,11 @@ function AuthPage() {
   useEffect(() => setIsSignup(mode === "signup"), [mode]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }: { data: { session: { user: unknown } | null } }) => {
-      if (data.session) navigate({ to: "/feed" });
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data }: { data: { session: { user: unknown } | null } }) => {
+        if (data.session) navigate({ to: "/feed" });
+      });
   }, [navigate]);
 
   const submit = async (e: React.FormEvent) => {
@@ -53,7 +55,10 @@ function AuthPage() {
         toast.success("Account created — welcome to Türkana");
         navigate({ to: "/feed" });
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
         if (error) throw error;
         navigate({ to: "/feed" });
       }
@@ -69,13 +74,20 @@ function AuthPage() {
     <PageShell>
       <section className="min-h-screen pt-32 pb-20 grid md:grid-cols-2">
         <div className="relative hidden md:block">
-          <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <img
+            src={hero}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/40 to-transparent" />
           <div className="relative h-full flex items-end p-12">
             <div>
-              <span className="text-[10px] tracking-[0.4em] uppercase text-gold">◆ The Journal</span>
+              <span className="text-[10px] tracking-[0.4em] uppercase text-gold">
+                ◆ The Journal
+              </span>
               <h2 className="font-display text-5xl text-bone mt-4 max-w-sm">
-                Join the slow road across <span className="italic text-crimson">Anatolia</span>.
+                Join the slow road across{" "}
+                <span className="italic text-crimson">Anatolia</span>.
               </h2>
             </div>
           </div>
@@ -95,7 +107,13 @@ function AuthPage() {
             {isSignup && (
               <Input label="Name" value={name} onChange={setName} type="text" />
             )}
-            <Input label="Email" value={email} onChange={setEmail} type="email" required />
+            <Input
+              label="Email"
+              value={email}
+              onChange={setEmail}
+              type="email"
+              required
+            />
             <Input
               label="Password"
               value={password}
@@ -106,7 +124,8 @@ function AuthPage() {
             />
 
             <button
-              type="submit" disabled={busy}
+              type="submit"
+              disabled={busy}
               className="w-full bg-crimson text-bone px-6 py-4 text-xs uppercase tracking-[0.3em] hover:bg-bone hover:text-ink transition-colors disabled:opacity-50"
             >
               {busy ? "…" : isSignup ? "Create account" : "Sign in"}
@@ -117,7 +136,9 @@ function AuthPage() {
               onClick={() => setIsSignup((s) => !s)}
               className="block text-xs uppercase tracking-[0.3em] text-grit hover:text-bone link-underline"
             >
-              {isSignup ? "Already have an account? Sign in" : "New here? Create an account"}
+              {isSignup
+                ? "Already have an account? Sign in"
+                : "New here? Create an account"}
             </button>
           </form>
         </div>
@@ -127,7 +148,12 @@ function AuthPage() {
 }
 
 function Input({
-  label, value, onChange, type, required, minLength,
+  label,
+  value,
+  onChange,
+  type,
+  required,
+  minLength,
 }: {
   label: string;
   value: string;
