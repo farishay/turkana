@@ -1,8 +1,21 @@
 {
-  "rewrites": [
+  "functions": {
+    "api/ssr.ts": {
+      "includeFiles": "dist/server/**"
+    }
+  },
+  "routes": [
     {
-      "source": "/(?!api/)(.*)",
-      "destination": "/"
+      "src": "^/assets/(.*)$",
+      "dest": "/dist/client/assets/$1"
+    },
+    {
+      "src": "^/(favicon\\.ico|robots\\.txt|sitemap\\.xml)$",
+      "dest": "/dist/client/$1"
+    },
+    {
+      "src": "^/(?!api/|assets/)(.*)$",
+      "dest": "/api/ssr"
     }
   ]
 }
