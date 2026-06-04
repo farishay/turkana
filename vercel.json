@@ -1,4 +1,5 @@
 {
+  "outputDirectory": "dist/client",
   "functions": {
     "api/ssr.ts": {
       "includeFiles": "dist/server/**"
@@ -7,11 +8,11 @@
   "routes": [
     {
       "src": "^/assets/(.*)$",
-      "dest": "/dist/client/assets/$1"
+      "dest": "/assets/$1"
     },
     {
       "src": "^/(favicon\\.ico|robots\\.txt|sitemap\\.xml)$",
-      "dest": "/dist/client/$1"
+      "dest": "/$1"
     },
     {
       "src": "^/(?!api/|assets/)(.*)$",
